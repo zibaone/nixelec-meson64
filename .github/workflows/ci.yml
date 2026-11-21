@@ -57,18 +57,13 @@ jobs:
           signingKey: '${{ secrets.CACHIX_SIGNING_KEY }}'
 
       # Noyau + modules : la même dérivation que celle dont dérive l'image.
+      # Pas d'initrd ici : c'est une dérivation aarch64 (build natif ARM), elle
+      # échoue sur ce runner avec « a 'aarch64-linux' is required to build
+      # …-initrd-hostname ». Elle se construit côté poste, où binfmt est là.
       - name: nix build …config.system.build.kernel
         run: |
           nix build \
             ".#nixosConfigurations.magicsee-n5-sd.config.system.build.kernel" \
-            --no-link --print-build-logs
-
-      # L'initrd entraîne les modules élagués : le pousser aussi évite de
-      # les reconstruire côté poste.
-      - name: nix build …config.system.build.initialRamdisk
-        run: |
-          nix build \
-            ".#nixosConfigurations.magicsee-n5-sd.config.system.build.initialRamdisk" \
             --no-link --print-build-logs
 
   build:
