@@ -46,7 +46,7 @@ in
   };
 
   config = lib.mkMerge [
-    {
+    (lib.mkIf hook.enable {
       warnings = lib.optional (hook.enable && cfg.bootloader == "mainline") ''
         nixelec.bootloaderHook.enable est posé sur une unité déclarée
         `mainline` : la charge utile vendor n'y sert à rien, `extlinux` suit
@@ -81,7 +81,7 @@ in
           fi
         '';
       };
-    }
+    })
 
     (lib.mkIf hook.enable {
       systemd.services.nixelec-bootloader-hook = {
