@@ -23,8 +23,7 @@ Signed-off-by: zibao <zibaone@proton.me>
 diff --git a/drivers/gpu/drm/drm_probe_helper.c b/drivers/gpu/drm/drm_probe_helper.c
 --- a/drivers/gpu/drm/drm_probe_helper.c
 +++ b/drivers/gpu/drm/drm_probe_helper.c
-@@ -157,5 +157,9 @@ static int drm_helper_probe_add_cmdline_mode(struct drm_connector *connector)
- 		if (mode->hdisplay != cmdline_mode->xres ||
+@@ -158,6 +158,10 @@
  		    mode->vdisplay != cmdline_mode->yres)
  			continue;
  
@@ -33,3 +32,5 @@ diff --git a/drivers/gpu/drm/drm_probe_helper.c b/drivers/gpu/drm/drm_probe_help
 +			continue;
 +
  		if (cmdline_mode->refresh_specified) {
+ 			/* The probed mode's vrefresh is set until later */
+ 			if (drm_mode_vrefresh(mode) != cmdline_mode->refresh)
