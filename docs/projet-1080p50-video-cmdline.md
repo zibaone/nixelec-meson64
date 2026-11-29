@@ -22,34 +22,72 @@ mode** est faux. L'image est entrelacée (le GUI 1080p rendu sur un affichage
 
 ## 2. Cause
 
-Le parseur de `video=` du noyau (`drm_mode_parse_command_line_for_connector` /
-`drm_mode_match`, `drivers/gpu/drm/drm_modes.c`) apparie le mode de la cmdline
-sur les **timings** (largeur, hauteur, rafraîchissement) sans comparer le
-drapeau `DRM_MODE_FLAG_INTERLACE`. Les deux modes 1920x1080@50 ont les mêmes
-timings ; le premier apparié gagne, et c'est l'entrelacé. Le drapeau
-progressif/entrelacé est porté par la cmdline (`cmdline_mode->interlace`) mais
-n'entre pas dans le test.
+L'appariement de `video=` se fait dans `drm_helper_probe_add_cmdline_mode()`
+(`drivers/gpu/drm/drm_probe_helper.c`) : il compare `hdisplay`/`vdisplay` et
+`drm_mode_vrefresh()` mais **ignore `cmdline_mode->interlace`**. Les deux modes
+1920x1080@50 (progressif et entrelacé) passent donc le filtre ; le premier de la
+liste des modes sondés est marqué `DRM_MODE_TYPE_USERDEF`, et c'est
+l'entrelacé quand l'EDID le liste en premier. Le parseur
+(`drm_mode_parse_command_line_for_connector`, `drm_modes.c`) remplit bien
+`interlace`, mais la sonde ne le lit pas.
+
+Vérifié sur l'arbre 7.0.14 (`linux-458c607`) : `drm_mode_create_from_cmdline_mode`
+n'est appelé qu'en dernier recours (aucun mode sondé ne correspond), donc le
+bug est bien dans la boucle de la sonde, pas dans la conversion.
 
 C'est un défaut générique du matching, pas un problème meson : il se manifestera
 sur toute sortie dont l'EDID liste l'i50 avant le p50.
 
 ## 3. Correctif proposé
 
-Deux variantes, à trancher à l'implémentation (le noyau exact est le 7.0 de
-`nixbian`, arbre `meson64-edge`) :
+Le correctif est unique (4 lignes) : comparer `cmdline_mode->interlace` au
+drapeau du mode candidat dans la boucle de `drm_helper_probe_add_cmdline_mode()` :
 
-1. **Comparer le drapeau** dans la boucle d'appariement de la cmdline :
-   `if (cmdline_mode->interlace != !!(mode->flags & DRM_MODE_FLAG_INTERLACE)) continue;`
-   puis le test de timings habituel. C'est le plus lisible et le plus sûr.
-2. **Ajouter `DRM_MODE_MATCH_FLAGS`** à l'appel `drm_mode_match()` (le drapeau
-   est déjà géré par le helper) — à condition que le mode de la cmdline porte
-   bien le drapeau (à vérifier dans l'arbre 7.0 : `drm_mode_parse_cmdline_res_mode`
-   remplit `cmdline_mode->interlace`, pas forcément `cmdline_mode->mode.flags`).
+    if (cmdline_mode->interlace !=
+        !!(mode->flags & DRM_MODE_FLAG_INTERLACE))
+            continue;
 
-La variante 1 est recommandée : elle ne dépend pas du remplissage des flags du
-mode synthétique. Le patch est de l'ordre de 5-10 lignes et **générique**
-(candidat amont `drm-misc`), donc à terme dans `nixbian` plutôt que dans la
-couche famille — mais pour le test, il vit dans `nixelec-meson64`.
+`cmdline_mode->interlace` est rempli par le parseur (`@50` ou un mode nommé ⇒
+false ; suffixe `i` ou option `interlace` ⇒ true). La piste
+`DRM_MODE_MATCH_FLAGS`/`drm_mode_match()` est écartée : elle concerne les modes
+de la cmdline convertis en `drm_display_mode` (dernier recours), pas la boucle
+de sélection en cause ici.
+
+Patch écrit : `patches/kernel/meson64-vdec-7.0/0070-drm-probe-helper-match-cmdline-interlace.patch`
+(`git apply --check` OK sur `linux-458c607`, noyau 7.0.14, offset 0).
+
+### 3.1 Emplacement (décidé 2026-11-28)
+
+Le patch est du **DRM générique**, mais le modèle B (AGENTS.md) ferme les deux
+extrémités :
+
+- **`nixelec-common`** : « zéro patch noyau » par conception. Y poser un patch
+  casserait la séparation contrats / familles ; une option de politique
+  (`nixelec.drm.preferProgressive`) sans patch serait un contrat creux.
+- **`nixbian`** : c'est l'export **vanilla** Armbian ; `metadata/nix/patches` est
+  généré par `just refresh-metadata`. Un patch local y serait écrasé au prochain
+  refresh et ferait mentir la propriété « vanilla ». Le nixbian ne le reçoit que
+  **via l'amont Armbian**, donc après acceptation drm-misc.
+
+Donc : **les familles** (`nixelec-meson64` + `nixelec-sunxi64`), qui composent la
+série Armbian plus leurs patchs famille/board (`extraPatches` de
+`metadata/nix/library.nix`). Conséquence assumée : **deux copies** du même patch
+de ~10 lignes, même nom, mêmes octets, testées sur les deux familles.
+
+Ordre : (1) soumettre le correctif à drm-misc (générique, bug réel) ; (2) en
+attendant, backport identique dans les deux familles.
+
+### 3.2 Périmètre croisé avec `nixelec-sunxi64`
+
+- Le **userspace** V4L2 (`nix-v4l2-request` : FFmpeg `v4l2_request`, Kodi
+  DRMPRIME) est **commun** aux deux familles ; le driver noyau ne l'est pas
+  (`meson-amvdec` vs `cedrus`).
+- Ce patch-ci est dans le **DRM générique** (`drm_modes.c`), donc applicable aux
+  deux noyaux sans dépendre du VPU : c'est ce qui justifie le backport dans les
+  deux familles et, à terme, l'amont.
+- Bénéfice commun : les H618 ont le même EDID 4K et le même kiosque 1080p60 ; le
+  choix i50/p50 y est identique. Un patch testé sur la N5 doit être rejoué sur un
+  H618 avant de le considérer acquis pour les deux.
 
 ## 4. Implémentation
 
@@ -62,9 +100,9 @@ couche famille — mais pour le test, il vit dans `nixelec-meson64`.
 
 **Tâches**
 
-1. Récupérer l'arbre noyau exact (`inputs.nixbian.legacyPackages.x86_64-linux.meson64.kernelSrcs.meson64-edge`,
-   noyau 7.0) et localiser la boucle d'appariement de `drm_mode_parse_command_line_for_connector`.
-2. Écrire le patch (variante 1), vérifier `git apply --check` sur l'arbre décompressé.
+1. ~~Récupérer l'arbre noyau exact~~ — fait : `kernelSrcs.meson64-edge` =
+   `linux-458c607` (7.0.14).
+2. ~~Écrire le patch~~ — fait : `0070-...patch`, `git apply --check` OK.
 3. Build aarch64 : `nix build .#nixosConfigurations.<hôte>.config.system.build.toplevel`
    avec `--override-input` si nécessaire ; en CI ARM ≈ 1 h, en local x86 le
    `crossKernel` compile en cross (pas de qemu pour le noyau, seulement pour

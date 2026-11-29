@@ -1,0 +1,35 @@
+From: zibao <zibaone@proton.me>
+Date: Sat, 29 Nov 2026 00:00:00 +0100
+Subject: [PATCH] drm/probe-helper: match the cmdline mode against the interlace flag
+
+drm_helper_probe_add_cmdline_mode() matches a video= mode against the
+connector's probed modes on hdisplay/vdisplay and vrefresh only. It
+ignores cmdline_mode->interlace, so `video=HDMI-A-1:1920x1080@50`
+marks the first 1920x1080@50 mode as USERDEF; when the EDID lists
+1080i50 before 1080p50, the interlaced mode wins.
+
+Compare the interlace flag as well, so a cmdline mode without the `i`
+suffix selects the progressive mode (and `1920x1080i` still selects
+the interlaced one).
+
+Tested on Amlogic GXL (Magicsee N5): before, video=...@50 booted in
+1080i50; after, 1080p50.
+
+Signed-off-by: zibao <zibaone@proton.me>
+---
+ drivers/gpu/drm/drm_probe_helper.c | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/drivers/gpu/drm/drm_probe_helper.c b/drivers/gpu/drm/drm_probe_helper.c
+--- a/drivers/gpu/drm/drm_probe_helper.c
++++ b/drivers/gpu/drm/drm_probe_helper.c
+@@ -157,5 +157,9 @@ static int drm_helper_probe_add_cmdline_mode(struct drm_connector *connector)
+ 		if (mode->hdisplay != cmdline_mode->xres ||
+ 		    mode->vdisplay != cmdline_mode->yres)
+ 			continue;
+ 
++		if (cmdline_mode->interlace !=
++		    !!(mode->flags & DRM_MODE_FLAG_INTERLACE))
++			continue;
++
+ 		if (cmdline_mode->refresh_specified) {
