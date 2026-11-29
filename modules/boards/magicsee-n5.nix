@@ -76,6 +76,11 @@
   # décode en CPU sans le dire.
   nixelec.vpu.enable = lib.mkDefault true;
 
+  # Récepteur IR du SoC : le nœud `ir@c8100580` est déjà actif dans le DTB
+  # p212. Le nom d'entrée est un fait de carte — `nixelec-common` s'en sert
+  # pour la règle udev (siège/libinput) et la sélection du device.
+  nixelec.ir.inputName = lib.mkDefault "meson-ir";
+
   boot.loader.grub.enable = lib.mkForce false;
 
   # L'amorçage n'est **pas** décidé ici : la même N5 peut être restée sur son

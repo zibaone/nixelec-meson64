@@ -110,6 +110,9 @@ in
       {
         imports = [
           inputs.nixbian.nixosModules.nixbian
+          # Contrat IR (moteur, tables, keymap) : le récepteur `meson-ir` est
+          # fourni par le DTB p212 ; la carte publie son nom d'entrée.
+          inputs.nixelec-common.nixosModules.ir
           ../modules/family/meson64.nix
           ../modules/boards/magicsee-n5.nix
         ];

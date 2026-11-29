@@ -69,11 +69,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1794853436,
-        "narHash": "sha256-hwWsegehIiFmTYduGQ4MmnQrzui4OvifT1h5/voc3Y4=",
+        "lastModified": 1795919377,
+        "narHash": "sha256-Eysaj1lYAvzvXV3HUD6z6mADXajAkYUkrOpg1VQNKKI=",
         "owner": "zibaone",
         "repo": "nixelec-common",
-        "rev": "722e3005f89dfe4c0ba4c59e129a9fb907f8b394",
+        "rev": "3d5bb4b9b80f8f81da8d32c261faf5411c906af2",
         "type": "github"
       },
       "original": {
