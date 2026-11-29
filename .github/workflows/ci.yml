@@ -33,11 +33,10 @@ jobs:
   # jobs d'image, qui doivent en plus émuler `x86_64-linux`), alors qu'ici
   # elle se compile nativement.
   #
-  # La publication exige les deux secrets du cache (comme HavenOS/ci.yml) :
-  #   CACHIX_AUTH_TOKEN  — token « read and write » ;
-  #   CACHIX_SIGNING_KEY — signature côté client (le cache refuse un narinfo
-  #                        non signé). Sans eux, le job construit mais ne
-  #                        pousse rien : le log dit « Pushing is disabled ».
+  # La publication exige un seul secret : CACHIX_AUTH_TOKEN (token « read and
+  # write »). Le cache `nixelec` est géré par Cachix, qui signe les narinfos
+  # côté serveur : plus de clé cliente à distribuer. Sans le jeton, le job
+  # construit mais ne pousse rien (« Pushing is disabled »).
   kernel:
     name: kernel magicsee-n5-sd
     runs-on: ubuntu-24.04
@@ -52,9 +51,8 @@ jobs:
 
       - uses: cachix/cachix-action@v15
         with:
-          name: havenos
+          name: ${{ vars.CACHIX_CACHE || 'nixelec' }}
           authToken: '${{ secrets.CACHIX_AUTH_TOKEN }}'
-          signingKey: '${{ secrets.CACHIX_SIGNING_KEY }}'
 
       # Noyau + modules : la même dérivation que celle dont dérive l'image.
       # Pas d'initrd ici : c'est une dérivation aarch64 (build natif ARM), elle
@@ -96,7 +94,7 @@ jobs:
       # image complète rebâtit le noyau depuis les sources à chaque run.
       - uses: cachix/cachix-action@v15
         with:
-          name: havenos
+          name: ${{ vars.CACHIX_CACHE || 'nixelec' }}
 
       # Les runners GitHub ont ~14 Gio libres ; une image SD + son store n'y
       # tiennent pas. On récupère l'espace des toolchains préinstallées.
@@ -111,4 +109,14 @@ jobs:
       - name: nix build .#packages.aarch64-linux.${{ matrix.package }}
         run: |
           nix build ".#packages.aarch64-linux.${{ matrix.package }}" \
-            --no-link --print-build-logs
+            --print-build-logs
+
+      # L'image ne va pas au cache (quota Cachix) : artefact de run, 90 jours.
+      # C'est le seul moyen de récupérer une image d'installateur sans la
+      # reconstruire sous émulation.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.package }}
+          path: result/sd-image/*.img*
+          compression-level: 0            # .zst/.xz déjà compressé
+          if-no-files-found: error
