@@ -301,7 +301,33 @@ débit égal en 1080p30, PSNR inférieur de plus de 2 dB à x264 `veryfast` ;
 Secondaires : exposer aussi le JPEG (`gxl_jpeg_enc.bin`, 16 KiB, même PACK) ?
 Embarquer le CLI chardev, ou seulement la façade V4L2 M2M ?
 
-## 9. Sources
+## 9. Veille (2026-12-15)
+
+- **Encode Amlogic GXL / upstream** : aucun `meson-venc`/`amvenc_avc` upstream,
+  aucune validation nouvelle de `gxl_h264_enc`/CABAC, aucune documentation
+  `AO_RTI_PWR_CNTL_REG0`/`HHI_VDEC_CLK_CNTL` GXL. Le RFC H.264 stateless
+  d'Arun Iyengar (2026-11-10, 11 patchs, base `v7.4-rc1`, dépend de la v1 de
+  Paul Kocialkowski du 2026-05-22, pas de v2 ; backend Cedrus H616 porté par
+  le projet Orange Pi Zero 2, non posté) teste RK3588/RK3576 et H616, pas
+  Amlogic : il ne change pas le plan GXL. Go conditionnel maintenu
+  (4,5–7,5 j, CAVLC 1080p60, inconnues AO/horloge).
+- **Décodage stateful `meson-vdec` (hors périmètre du port, mais risque pour
+  le mode `stateful` de `nixelec.vpu.mode`)** : série v7 « Fix lifecycles,
+  race conditions, and stability bugs » d'Anand Moon (19 patchs,
+  patchew 2026-07-13) **non mergée** au 2026-12-15 (master et v7.3 gardent
+  `SIZE_VIFIFO SZ_16M`, alors que le patch 18 de la série passe à 32 MiB).
+  L'auteur signale lui-même un deadlock résiduel dans `esparser_queue_all_src`
+  (FIFO vidéo pleine). Christian Hewitt a testé la série sur GXBB/S905
+  (Kodi 22, FFmpeg 8.1, noyau 7.2-rc3) : H.264 lit mais le seek pend, H.265
+  écran noir ; ses essais portent sur ODROID-N2+/C4 (G12B/SM1), pas GXL.
+  La N5 GXL décode par la pile **stateless** `meson-amvdec` (patchs
+  `amlogic-0119…`), pas par ce driver staging : ne pas basculer la N5 en
+  `stateful` pour tester cette série, ne pas la backporter ; à retester si
+  une v8+ est proposée.
+- **Statut du port** : inchangé ; l'étude reste « go conditionnel », aucun
+  travail upstream ne la remet en cause.
+
+## 10. Sources
 
 - Driver : `ray38080289/meson-sm1-codecs` @ `eb7a4446` —
   `venc-h264/{encoder.c,encoder.h,compat.c,compat.h,venc_v4l2.c,venc.c}`.
