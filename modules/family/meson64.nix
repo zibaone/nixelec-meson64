@@ -219,9 +219,12 @@ in
         "vfat"
       ];
 
+      # Le module CEC du bloc AO s'appelle `ao-cec` (`ao-cec.ko`) ; le nom
+      # `cec-meson-ao` n'existe pas et faisait échouer modules-load au boot
+      # (le module n'était chargé que par l'alias DT).
       boot.kernelModules = [
         "meson_ir"
-        "cec-meson-ao"
+        "ao-cec"
         "dw-hdmi-i2s-audio"
         "snd-soc-hdmi-codec"
         "lima"
@@ -235,7 +238,7 @@ in
       hardware.nixbian.kernelModules.extraKeep = [
         "zram"
         "meson_ir"
-        "cec-meson-ao"
+        "ao-cec"
         "dw-hdmi-i2s-audio"
         "snd-soc-hdmi-codec"
         "lima"
