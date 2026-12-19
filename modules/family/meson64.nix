@@ -300,13 +300,13 @@ in
     # quand elle est importée : `nixelec.platform` n'existe pas sur une image
     # nue. Ce sont des FAITS : la carte ne pose jamais `nixelec.kiosk.*`.
     #
-    # Mesuré sur le Magicsee N5 : CEC du bloc AO (`cec-meson-ao`), connecteur
+    # Mesuré sur le Magicsee N5 : CEC du bloc AO (`ao-cec`), connecteur
     # `HDMI-A-1`, mode 1080p60 en préférence (jamais `D`). Aucun watchdog
     # matériel prouvé sur cette carte : `enable = false` est un fait négatif,
     # pas un oubli — un watchdog non prouvé ne protège de rien.
     (lib.optionalAttrs (options ? nixelec.platform) {
       nixelec.platform = {
-        cecDriver = lib.mkDefault "cec-meson-ao";
+        cecDriver = lib.mkDefault "ao-cec";
         hdmiConnector = lib.mkDefault "HDMI-A-1";
         videoMode = lib.mkDefault "1920x1080@60";
         # La console de cette famille est le ttyAML0 du pilote meson_serial,
