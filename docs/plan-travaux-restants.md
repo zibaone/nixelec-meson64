@@ -20,6 +20,17 @@
 > 4. **Pin `nixelec-common`** : `3d5bb4b` verrouillé ici et dans sunxi64,
 >    contre `6e37725` sur `main` (7 commits front-panel). Évolution fonction­
 >   nelle ; alignement à évaluer, pas à présumer validé.
+> 6. **Bump ciblé effectué le 2026-12-20** : `v4l2request`
+>    `0d26fb9 → be9fdd813d6a` et `nixelec-common`
+>    `3d5bb4b → 4ebbed03d288`. `nixpkgs` reste `cd4ea8d…` et `nixbian`
+>    `f48054d…`. Motif : la branche `feat/h618-afbc-kodi` contient la lignée
+>    EPERM dont dépendait ce dépôt (vérifié : `0d26fb9` est bien ancêtre de
+>    `be9fdd8`), et les commits `nixelec-common` ajoutent les contrats
+>    front-panel documentés. Vérifié : `nix flake check --no-build` x86_64
+>    (RC 0) et évaluation aarch64 des `drvPath` `magicsee-n5-decode` et
+>    `magicsee-n5-sd` (RC 0). **Cela ne valide ni le décodage AMFBC, ni le
+>    pipeline Kodi, ni le matériel N5.**
+
 > 5. **Correction au même audit — compression Amlogic** : la ligne « compression »
 >    du tableau comparatif était incomplète. Amlogic a **deux** mécanismes
 >    distincts : l'AFBC ARM graphique (`meson_osd_afbcd`, GXM/G12A) et la
