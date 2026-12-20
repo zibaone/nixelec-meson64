@@ -20,6 +20,15 @@
 > 4. **Pin `nixelec-common`** : `3d5bb4b` verrouillé ici et dans sunxi64,
 >    contre `6e37725` sur `main` (7 commits front-panel). Évolution fonction­
 >   nelle ; alignement à évaluer, pas à présumer validé.
+> 5. **Correction au même audit — compression Amlogic** : la ligne « compression »
+>    du tableau comparatif était incomplète. Amlogic a **deux** mécanismes
+>    distincts : l'AFBC ARM graphique (`meson_osd_afbcd`, GXM/G12A) et la
+>    **compression vidéo AMFBC** (`DRM_FORMAT_MOD_AMLOGIC_FBC`, layouts
+>    `BASIC`/`SCATTER`), documentée sur GXL/S905X et reprise par nos patches
+>    `0118` (UAPI `V4L2_PIX_FMT_AM21B/AM21C`), `0119` (corps/en-tête AMFBC,
+>    scanout VD1 en `DRM_FORMAT_YUV420_10BIT + MOD_AMLOGIC_FBC(SCATTER)`) et
+>    `0122` (HEVC). Ne pas en conclure que le chemin est opérationnel : voir la
+>    section AMFBC ci-dessous.
 # Travaux restants — état au 2026-10-31
 
 > **Révision 2026-10-31** : l'installation sur eMMC est faite et le boîtier
@@ -39,6 +48,55 @@
 > Ce qui est qualifié, ce qui manque, dans quel ordre, et ce qui peut être mené
 > en parallèle sans se battre pour la machine. Les mesures et les causes sont
 > dans `docs/diagnostics/` ; cette note ne fait que planifier.
+
+## AMFBC — chantier à ouvrir (2026-12-20)
+
+### Ce qui est vérifié ici
+
+- `patches/kernel/meson64-vdec-7.0/amlogic-0118-…` définit
+  `V4L2_PIX_FMT_AM21B` (`BASIC`) et `V4L2_PIX_FMT_AM21C` (`SCATTER`).
+- `amlogic-0119-…` calcule les tailles de corps/en-tête AMFBC, expose un plan
+  d'en-tête de compression pour `AM21C` et documente le scanout VD1 via
+  `DRM_FORMAT_YUV420_10BIT` avec `DRM_FORMAT_MOD_AMLOGIC_FBC(SCATTER)`.
+- `amlogic-0122-…` propose `AM21C` en capture HEVC.
+- `DRM_FORMAT_MOD_AMLOGIC_FBC` est présent dans les en-têtes DRM des noyaux
+  disponibles localement ; à confirmer sur le pin 7.0.14 de meson64 avant
+  d'en déduire une compilation réussie.
+- `nix-v4l2-request` ne contient **aucune** occurrence de `AM21C` ni de
+  `DRM_FORMAT_MOD_AMLOGIC_FBC` (grep dans les patchs, docs et options Nix) :
+  le transport FFmpeg/Kodi manque, côté consumer.
+- L'audit précédent disait « sensible aux pins » pour `NV12M` et rangeait la
+  compression sous `AM21B/AM21C` sans préciser le chemin AMFBC. Il est corrigé
+  ici : le bloc matériel existe déjà dans nos patchs VPU ; la dette est le
+  transport complet et la mesure, pas l'ajout du bloc.
+
+### Cible
+
+```
+meson-amvdec → tampon AMFBC (DMA-BUF) → DRM PRIME
+  + DRM_FORMAT_MOD_AMLOGIC_FBC(layout, options)
+  → VD1 / FBC decoder → compositeur vidéo → HDMI
+```
+
+### Ordre de travail
+
+1. Confirmer sur le noyau 7.0.14 réellement piné : modifier DRM, formats
+   `AM21B/AM21C`, et que le pilote Meson accepte le scanout compressé sur
+   S905L/GXL — séparer `BASIC` et `SCATTER`, 8 et 10 bits.
+2. Mesurer ce que `meson-amvdec` expose réellement en `ENUM_FMT` capture sur la
+   N5 : `NV12M` et/ou `AM21C`, et quels codecs.
+3. N'ajouter le transport dans FFmpeg/Kodi qu'après cette mesure : modifier,
+   nombre d'objets DMA-BUF, en-tête et corps, fences. Ne pas réutiliser tel
+   quel le patch DRM PRIME 0005 de la lignée Cedrus.
+4. Contrôle visuel et compteurs : aucune corruption, aucun timeout, zéro faute
+   IOMMU. Tant que ces mesures n'existent pas, AMFBC reste expérimental.
+
+### Périmètre conceptuel
+
+Partager avec sunxi64 un **contrat** de buffer compressé — identité du
+producteur, modifier/layout, objets DMA-BUF, état de synchronisation, remontée
+d'erreurs — mais pas le mécanisme : Allwinner AFBC/DE33/FBD et Amlogic
+AMFBC/VD1 ont des registres, formats et règles de restitution propres.
 
 ## 1. Qualifié — ne pas refaire
 
