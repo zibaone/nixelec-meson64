@@ -69,11 +69,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795919377,
-        "narHash": "sha256-Eysaj1lYAvzvXV3HUD6z6mADXajAkYUkrOpg1VQNKKI=",
+        "lastModified": 1797803657,
+        "narHash": "sha256-6f7eFqYAOXKgd90GLXNnK9KTK13c0hg6vUuTNV7iCp4=",
         "owner": "zibaone",
         "repo": "nixelec-common",
-        "rev": "3d5bb4b9b80f8f81da8d32c261faf5411c906af2",
+        "rev": "4ebbed03d2884a927fbf5d3c54ef0b14232fa2a6",
         "type": "github"
       },
       "original": {
@@ -159,11 +159,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1793197721,
-        "narHash": "sha256-sgiXV6DME4F6PFndsmPKbOj8nvGmDi6dXbDE9GRo0Ro=",
+        "lastModified": 1797803807,
+        "narHash": "sha256-RDnWXYXcoskhy5KrKCoNV1+NKetMI8r0YvXoSWC/F1g=",
         "owner": "zibaone",
         "repo": "nix-v4l2-request",
-        "rev": "0d26fb96bf04dab1c2424ec9c9e13e57281e5710",
+        "rev": "be9fdd813d6a3bb44e563ab93bea7a8417a55e31",
         "type": "github"
       },
       "original": {
