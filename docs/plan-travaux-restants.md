@@ -1,5 +1,27 @@
 # Travaux restants — état au 2026-10-31
 
+> **Révision 2026-12-20 — audit transversal** (ajout daté ; les sections
+> 2026-10/11 restent valables sauf mention contraire). Quatre points vérifiés
+> par lecture des dépôts et de l'historique Git, **aucune mesure matérielle
+> rejouée dans cette passe** :
+>
+> 1. **P0 — synchronisation** : les patches `meson-amvdec` 0119–0123 n'ajoutent
+>    aucun mécanisme `dma_resv` / `DMA_BUF_IOCTL_IMPORT_SYNC_FILE` équivalent à
+>    Cedrus. Ne pas activer le patch Kodi DRM PRIME 0005 sur Amlogic sans
+>    politique de restitution propre et démontrée (`docs/vp9-explicit-fencing.md`
+>    §13.3 dans `nix-v4l2-request`).
+> 2. **P1 — NV12M** : `meson-amvdec` expose deux objets DMA-BUF en capture ;
+>    le support FFmpeg `c011fee` n'est pas dans le pin `0d26fb9`. Dépendance
+>    fonctionnelle, pas optimisation.
+> 3. **Lignées v4l2-request** : `0d26fb9 → 89129` avance de 32 commits sans
+>    divergence ; `52e3888 → 9194e6e` avance de 6 commits sans divergence ;
+>    `52e3888` et la lignée EPERM sont divergentes. Ne pas remplacer une
+>    lignée par l'autre aveuglément.
+> 4. **Pin `nixelec-common`** : `3d5bb4b` verrouillé ici et dans sunxi64,
+>    contre `6e37725` sur `main` (7 commits front-panel). Évolution fonction­
+>   nelle ; alignement à évaluer, pas à présumer validé.
+# Travaux restants — état au 2026-10-31
+
 > **Révision 2026-10-31** : l'installation sur eMMC est faite et le boîtier
 > démarre seul (voir `boards/magicsee-n5.md`) ; quatre dettes de la chaîne
 > d'amorçage sont ajoutées en C5–C8. Les lignes B, C et D du 28/10 restent
