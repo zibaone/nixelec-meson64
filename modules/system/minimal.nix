@@ -60,10 +60,12 @@ in
     fonts.fontconfig.cache32Bit = false;
     i18n.defaultLocale = lib.mkForce "C.UTF-8";
 
-    services.journald.extraConfig = lib.mkDefault ''
-      Storage=volatile
-      RuntimeMaxUse=32M
-    '';
+    services.journald.settings.Journal = {
+      # 26.11 : `lib.mkDefault` sur l'attribut entier serait ignoré par le
+      # freeformType du submodule ; le prioriser feuille par feuille.
+      Storage = lib.mkDefault "volatile";
+      RuntimeMaxUse = lib.mkDefault "32M";
+    };
 
     environment.defaultPackages = lib.mkForce (
       with pkgs;

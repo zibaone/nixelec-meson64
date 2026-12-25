@@ -45,17 +45,17 @@
         "systems": "systems"
       },
       "locked": {
-        "lastModified": 1794855035,
-        "narHash": "sha256-W9wUJb5vzdQLCBI7ybwZc7W+KhFh0YGj2fbof5OcurI=",
+        "lastModified": 1795979501,
+        "narHash": "sha256-5N7qjoosBNTXuwxX9Z3+LL/WiD8isibk+WHpPy7bUCw=",
         "owner": "zibaone",
         "repo": "nixbian",
-        "rev": "f48054df83fb8b2b14710d3cc3abf27500a8c056",
+        "rev": "1f3dcbd15e3c5dc588720f84393fd1d2c9dd2d68",
         "type": "github"
       },
       "original": {
         "owner": "zibaone",
-        "ref": "feat/meson64-vdec-7.0",
         "repo": "nixbian",
+        "rev": "1f3dcbd15e3c5dc588720f84393fd1d2c9dd2d68",
         "type": "github"
       }
     },
@@ -84,17 +84,17 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1792503283,
-        "narHash": "sha256-vhe2jyvRCgufWPqDuDq1S3t3ypE+ka46IFutV02xKso=",
+        "lastModified": 1796465000,
+        "narHash": "sha256-XLk/3XG8HewsCup96zvoSelliDgIY5J/uQJTBHFRLLk=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "cd4ea8d57de16f4810bc5f14207bac45fbf19f67",
+        "rev": "c8885d2a398f53541d10ffc942829889bb43c941",
         "type": "github"
       },
       "original": {
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "cd4ea8d57de16f4810bc5f14207bac45fbf19f67",
+        "rev": "c8885d2a398f53541d10ffc942829889bb43c941",
         "type": "github"
       }
     },

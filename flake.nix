@@ -2,7 +2,7 @@
   description = "nixelec-meson64 — couche NixOS réutilisable pour Amlogic meson64 (GX/G12/SM1)";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/cd4ea8d57de16f4810bc5f14207bac45fbf19f67";
+    nixpkgs.url = "github:NixOS/nixpkgs/c8885d2a398f53541d10ffc942829889bb43c941";
 
     flake-parts.url = "github:hercules-ci/flake-parts";
 
@@ -13,10 +13,11 @@
     };
 
     nixbian = {
-      # Branche de travail : elle porte la série meson-amvdec (patchs
-      # amlogic-0118..0128). Le lock fige le rev, mais pointer la branche rend
-      # la provenance explicite ; un `nix flake update` sur ce flake la suit.
-      url = "github:zibaone/nixbian/feat/meson64-vdec-7.0";
+      # Lignée alignée sur celle de HavenOS / nixelec-sunxi64 (modèle B :
+      # nixbian n'exporte que le matériel Armbian vanilla ; les patchs VDEC
+      # meson64 vivent dans `./patches/kernel/meson64-vdec-7.0` de cette couche).
+      # `follows` garantit un seul nixpkgs et un seul nixbian par évaluation.
+      url = "github:zibaone/nixbian/1f3dcbd15e3c5dc588720f84393fd1d2c9dd2d68";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
